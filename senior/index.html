@@ -149,11 +149,11 @@ const lessons=[
   "id": 1,
   "stage": "AI와 친해지기",
   "title": "제미나이와 첫인사",
-  "goal": "말로 한 가지를 묻고 답을 들어요.",
+  "goal": "두 마이크로 인사한 뒤 반찬을 물어봐요.",
   "time": [
-   "인사·소개 및 강사 큰 화면 시연",
+   "인사와 기기 확인 후 두 마이크로 인사하기",
    "휴식 (차·간식)",
-   "마이크 눌러 오늘 날씨·건강 덕담 듣기",
+   "짝과 번갈아 반찬과 날씨 묻기",
    "소감 나누기"
   ],
   "prompts": [
@@ -162,7 +162,7 @@ const lessons=[
    "70대 어르신께 힘이 되는 건강 덕담 한 마디 해줘",
    "오늘 저녁에 먹기 좋은 따뜻한 반찬 추천해줘"
   ],
-  "tip": "첫 수업은 강사 휴대폰을 큰 화면에 연결해 먼저 들려줍니다. 앱이나 로그인이 준비되지 않은 분은 짝의 기기로 말해 봅니다. 비밀번호는 본인만 입력합니다.",
+  "tip": "제미나이는 네모로 멈추고 삼성 키보드는 파란 마이크를 다시 눌러 멈춥니다. 자판에 마이크가 없는 분은 짝의 화면으로 확인하세요. 앱이나 로그인이 준비되지 않은 분은 짝의 기기로 말해 봅니다. 비밀번호는 본인만 입력합니다.",
   "art": "0",
   "supplies": "충전한 휴대폰과 큰 화면, 스피커",
   "parts": [
@@ -205,6 +205,16 @@ const lessons=[
   "task": "내가 물어본 반찬 이름",
   "help": "소리가 작으면 답이 재생될 때 옆면의 음량 올림을 눌러요. 안 들리면 짝이 읽어 줘요.",
   "quiz": [
+   [
+    "삼성 키보드에서는 파란 마이크를 다시 눌러 멈춘다.",
+    "O",
+    "맨 아래 왼쪽 마이크가 회색으로 돌아오는지 봐요."
+   ],
+   [
+    "제미나이에서 네모를 누르면 질문이 바로 보내진다.",
+    "X",
+    "네모는 정지예요. 글자가 맞으면 파란 화살표로 보내요."
+   ],
    [
     "마이크를 누른 뒤 말로 물어봐도 된다.",
     "O",
@@ -1984,7 +1994,7 @@ function setup(){
  $('font').onchange=e=>{document.documentElement.style.setProperty('--scale',e.target.value);fitPictures()};
 }
 function choose(i){current=i;render();window.scrollTo(0,0);history.replaceState(null,'','#lesson-'+(i+1))}
-function checks(l){return [l.steps[2][1],l.steps[5][1],'짝에게 오늘 배운 것 설명하기']}
+function checks(l){if(l.id===1)return ["제미나이에서 네모 누르기","삼성 키보드 마이크 다시 누르기","반찬을 물어보고 답 듣기"];return [l.steps[2][1],l.steps[5][1],'짝에게 오늘 배운 것 설명하기']}
 function ref(l){
  let a=[['https://support.google.com/gemini/answer/14554984?hl=ko','제미나이 시작하기']];
  if([7,8,9,10,11,15,17,22].includes(l.id))a.push(['https://support.google.com/gemini/answer/14903178?hl=ko','사진 첨부'],['https://support.google.com/gemini/answer/14286560?hl=ko','이미지 수정과 저장']);
@@ -2009,11 +2019,12 @@ function render(){
  <details open class="help"><summary>강사용 진행표 · 2시간</summary>
  <p><b>준비물</b>　${l.supplies}</p>
  <div class="times">${t.map((m,i)=>{let from=start;start+=m;return '<div><b>'+from+'~'+start+'분 · '+m+'분</b>'+l.time[i]+'</div>'}).join('')}</div>
- <div class="pair"><div><b>${last?'발표 순서':'처음 40분'}</b>${last?'두 분씩 네 짝이 앉아요. 먼저 한 분이 작품을 보여 주고 다른 분이 제목을 읽어요.':('10분은 안부와 기기 확인, 15분은 강사 시범, 15분은 다 같이 1~3단계를 천천히 따라 합니다.')}</div>
+ <div class="pair"><div><b>${last?'발표 순서':'처음 40분'}</b>${last?'두 분씩 네 짝이 앉아요. 먼저 한 분이 작품을 보여 주고 다른 분이 제목을 읽어요.':l.id===1?'10분은 안부와 기기 확인, 15분은 큰 화면으로 두 마이크 시범, 15분은 한 가지씩 따라 하며 인사합니다.':('10분은 안부와 기기 확인, 15분은 강사 시범, 15분은 다 같이 1~3단계를 천천히 따라 합니다.')}</div>
  <div><b>${last?'마무리':'쉬고 나서 50분'}</b>${last?'모두의 작품을 본 뒤 자리에서 쉬어도 됩니다. 촬영 전에 한 분씩 의사를 다시 확인해요.':'한 분이 20분 동안 직접 해 보고 짝은 순서를 짚어 줍니다. 20분은 역할을 바꾸고 마지막 10분은 네 짝의 결과를 함께 봅니다.'}</div></div>
  <p><b>강사 메모</b>　${l.tip}</p>
  <p class="hint">${info} ${l.id===20?'음악 생성에는 만 18세 이상 및 지원 계정과 기록 설정이 필요합니다. 강사 기기만 사용하세요.':'개인 비밀번호나 인증번호는 묻지 않습니다. 본인 동의 없는 사진은 사용하지 않습니다.'}</p>
  <div class="hint">${ref(l)}</div></details>
+ ${l.id===1?micGuide():''}
  ${l.parts.map((h,i)=>'<div class="box"><div class="row"><h2>'+h+'</h2><button onclick="openStep('+(i*3+1)+')">크게 보기 ↗</button></div>'+steps(l,i*3)+(i?'<div class="tip"><b>막히면 이렇게</b>　'+l.help+'</div>':'<p class="hint">'+info+'</p>')+'</div>').join('')}
  ${l.id===2?'<div class="box"><h2>제미나이 버튼 여덟 가지</h2><div class="pair">'+buttons.map(([k,v])=>'<div><b>'+k+'</b>'+v+'</div>').join('')+'</div></div>':''}
  ${l.id===2||l.id===3?micGuide():''}
@@ -2100,6 +2111,12 @@ function makePages(l){
  const add=(...args)=>list.push(realStep(...args));
  l.steps.forEach(([img,h,txt],i)=>{
  const [key,v]=img.split(':'),label=(i+1)+'단계',top=label+'　'+h;
+ if(l.id===1&&i===1){
+ micRecap(list);
+ practiceMics(add);
+ add('mic',top,'이제 반찬을 물어봐요.','입력칸 오른쪽의 제미나이 마이크를 한 번 누르세요.');
+ return
+ }
  if(l.id===2&&i===1){micRecap(list);practiceMics(add);return}
  if(l.id===3&&i===1)micRecap(list);
  if(l.id===1&&i===3){
@@ -2200,7 +2217,8 @@ function sheets(l,filled){
  const list=checks(l).map((c,i)=>'<p>'+(filled&&document.querySelectorAll('.check input')[i].checked?'☑':'□')+'　'+c+'</p>').join('');
  const block=i=>'<h2>'+l.parts[i]+'</h2>'+steps(l,i*3);
  let html=sheet(1,'같이 따라 해요','<p>'+l.goal+'</p>'+block(0)+block(1)+'<div class="tip"><b>기억해요　</b>'+l.help+'</div><p class="hint">'+info+'</p>');
- html+=sheet(2,'직접 해 봐요','<h2>한 문장씩 말해 보세요</h2>'+l.prompts.slice(0,3).map((p,i)=>promptRow(l,i,true)).join('')+'<p class="sample">'+sample(l)+'</p><h2>해 본 일에 표시해요</h2>'+list+'<h2>'+l.task+'</h2><div class="write"></div><h2>동그라미일까요?　가위표일까요?</h2><p>'+l.quiz[0][0]+'　 ( O / X )</p>');
+ if(l.id===1)html+=sheet(2,'마이크 두 가지',voiceSheet());
+ html+=sheet(l.id===1?3:2,'직접 해 봐요','<h2>한 문장씩 말해 보세요</h2>'+l.prompts.slice(0,3).map((p,i)=>promptRow(l,i,true)).join('')+'<p class="sample">'+sample(l)+'</p><h2>해 본 일에 표시해요</h2>'+list+'<h2>'+l.task+'</h2><div class="write"></div><h2>동그라미일까요?　가위표일까요?</h2><p>'+l.quiz[0][0]+'　 ( O / X )</p>');
  if(l.id===8)html+=sheet(3,'사진 실습 열 가지','<h2>사진을 고른 뒤 하나씩 부탁해요</h2>'+l.prompts.map((p,i)=>promptRow(l,i,true)).join('')+'<div class="tip">원본 사진을 남겨 두고 얼굴과 글자가 맞는지 확인해요.</div>');
  if(l.id===2)html+=sheet(3,'버튼 여덟 가지','<h2>내 휴대폰에서 찾아 표시해요</h2>'+buttons.map(([k,v])=>'<div class="prompt"><span>□　<b>'+k+'</b>　'+v+'</span></div>').join('')+'<div class="tip">'+info+'</div>');
  if(l.id===2)html+=sheet(4,'마이크 두 가지',voiceSheet());
